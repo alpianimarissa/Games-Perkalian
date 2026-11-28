@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samudra Perkalian - Kuis Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 40%, #0f172a 100%);
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Ocean Bubbles Background */
+        .ocean-bubbles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bubble {
+            position: absolute;
+            bottom: -60px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08));
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            animation: riseUp linear infinite;
+        }
+        @keyframes riseUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.7; }
+            50% { transform: translateX(15px) translateY(-50vh) scale(1.05); }
+            100% { transform: translateX(-10px) translateY(-110vh) scale(1.1); opacity: 0; }
+        }
+
+        h1, h2, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Custom 3D Tactile Buttons */
+        .btn-3d {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            top: 0;
+        }
+        .btn-3d:active:not(:disabled) {
+            top: 4px;
+            box-shadow: none !important;
+        }
+
+        .shadow-btn-blue {
+            box-shadow: 0 4px 0 #bae6fd;
+        }
+        .shadow-btn-blue-active {
+            box-shadow: 0 4px 0 #075985;
+        }
+        .shadow-btn-emerald {
+            box-shadow: 0 5px 0 #0f766e;
+        }
+        .shadow-btn-amber {
+            box-shadow: 0 4px 0 #c2410c;
+        }
+        .shadow-btn-sky {
+            box-shadow: 0 4px 0 #0369a1;
+        }
+        .shadow-btn-purple {
+            box-shadow: 0 4px 0 #99f6e4;
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Custom Scrollbar for Navigation Pills */
+        #nav-pills::-webkit-scrollbar {
+            height: 6px;
+        }
+        #nav-pills::-webkit-scrollbar-track {
+            background: #e0f2fe;
+            border-radius: 999px;
+        }
+        #nav-pills::-webkit-scrollbar-thumb {
+            background: #7dd3fc;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-6 text-slate-800 select-none">
+
+    <!-- Decorative Ocean Bubbles -->
+    <div class="ocean-bubbles" aria-hidden="true">
+        <div class="bubble" style="width: 24px; height: 24px; left: 10%; animation-duration: 9s; animation-delay: 0s;"></div>
+        <div class="bubble" style="width: 40px; height: 40px; left: 25%; animation-duration: 13s; animation-delay: 2s;"></div>
+        <div class="bubble" style="width: 18px; height: 18px; left: 45%; animation-duration: 8s; animation-delay: 4s;"></div>
+        <div class="bubble" style="width: 32px; height: 32px; left: 68%; animation-duration: 11s; animation-delay: 1s;"></div>
+        <div class="bubble" style="width: 22px; height: 22px; left: 85%; animation-duration: 10s; animation-delay: 3s;"></div>
+        <div class="bubble" style="width: 48px; height: 48px; left: 92%; animation-duration: 15s; animation-delay: 5s;"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="relative z-10 w-full max-w-2xl bg-sky-50/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden border-4 border-cyan-300/40">
+        
+        <!-- Header Banner -->
+        <header class="bg-gradient-to-r from-cyan-600 via-blue-600 to-teal-500 p-4 sm:p-5 text-white flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-inner border border-white/30">
+                    🐳
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide drop-shadow-sm">Samudra Perkalian</h1>
+                    <p class="text-xs sm:text-sm text-cyan-100 font-medium">Petualangan Bawah Laut • Berhitung Cepat</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Home Button (Hidden on Setup Screen) -->
+                <button id="btn-home" onclick="confirmExit()" class="hidden bg-white/20 hover:bg-white/30 active:scale-95 transition p-2.5 sm:p-3 rounded-2xl border border-white/30 text-white" title="Kembali ke Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                </button>
+                <!-- Sound Toggle Button -->
+                <button id="btn-sound" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 active:scale-95 transition p-2.5 sm:p-3 rounded-2xl border border-white/30 text-white" title="Suara Efek">
+                    <span id="sound-icon" class="text-lg sm:text-xl">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== SCREEN 1: SETUP / LOBBY ==================== -->
+        <main id="screen-setup" class="p-5 sm:p-7 space-y-6 animate-pop">
+            <!-- Greeting Badge -->
+            <div class="text-center space-y-1.5">
+                <div class="inline-flex items-center gap-1.5 bg-cyan-100 text-cyan-900 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold border border-cyan-300">
+                    <span>🤿</span> Halo Penjelajah Laut!
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Siap Menyelam & Berhitung?</h2>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium">Pilih jumlah mutiara soal, kedalaman laut, dan cara menjawabnya ya!</p>
+            </div>
+
+            <!-- 1. Jumlah Soal -->
+            <div class="space-y-2.5">
+                <label class="block text-sm sm:text-base font-bold text-cyan-950">1. Mau berapa soal latihan?</label>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" onclick="selectCount(5, this)" class="count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue">
+                        5 Soal
+                    </button>
+                    <button type="button" onclick="selectCount(10, this)" class="count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-600 text-white border-2 border-sky-800 shadow-btn-blue-active">
+                        10 Soal ⭐
+                    </button>
+                    <button type="button" onclick="selectCount(20, this)" class="count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue">
+                        20 Soal
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 items-center">
+                    <button type="button" onclick="selectCount(50, this)" class="count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue">
+                        50 Soal
+                    </button>
+                    <button type="button" onclick="selectCount('infinite', this)" class="count-btn col-span-2 btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-teal-50 text-teal-800 border-2 border-teal-200 shadow-btn-purple flex items-center justify-center gap-1.5">
+                        <span>🌊</span> Tanpa Batas (Arus Bebas)
+                    </button>
+                </div>
+                <!-- Custom Count Input -->
+                <div class="flex items-center gap-2.5 pt-1">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-600">Atau ketik sendiri:</span>
+                    <input type="number" id="custom-count" min="1" max="200" placeholder="Misal: 15" oninput="handleCustomCount(this.value)"
+                        class="w-28 px-3 py-2 text-center font-bold text-sky-900 bg-white border-2 border-sky-200 rounded-xl focus:outline-none focus:border-sky-500 text-sm">
+                    <span class="text-xs sm:text-sm font-semibold text-slate-600">soal</span>
+                </div>
+            </div>
+
+            <!-- 2. Pilih Jenis / Level Perkalian -->
+            <div class="space-y-2.5">
+                <label class="block text-sm sm:text-base font-bold text-cyan-950">2. Pilih Zona Kedalaman Laut:</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <!-- Puluhan x Satuan -->
+                    <button type="button" onclick="selectCategory('puluhan_satuan', this)" class="cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition bg-teal-500 text-white border-teal-700 shadow-btn-emerald">
+                        <div class="font-bold text-xs sm:text-sm flex items-center gap-1">🐠 Puluhan × Satuan</div>
+                        <div class="text-[11px] opacity-90 mt-0.5">Contoh: 24 × 6</div>
+                    </button>
+
+                    <!-- Ratusan x Satuan -->
+                    <button type="button" onclick="selectCategory('ratusan_satuan', this)" class="cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition bg-cyan-50 text-cyan-900 border-cyan-200 shadow-btn-blue">
+                        <div class="font-bold text-xs sm:text-sm flex items-center gap-1">🐢 Ratusan × Satuan</div>
+                        <div class="text-[11px] text-cyan-700 mt-0.5">Contoh: 135 × 4</div>
+                    </button>
+
+                    <!-- Ribuan x Satuan -->
+                    <button type="button" onclick="selectCategory('ribuan_satuan', this)" class="cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition bg-amber-50 text-amber-900 border-amber-200 shadow-btn-blue">
+                        <div class="font-bold text-xs sm:text-sm flex items-center gap-1">🐬 Ribuan × Satuan</div>
+                        <div class="text-[11px] text-amber-700 mt-0.5">Contoh: 1.240 × 3</div>
+                    </button>
+
+                    <!-- Puluhan x Puluhan -->
+                    <button type="button" onclick="selectCategory('puluhan_puluhan', this)" class="cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition bg-blue-50 text-blue-900 border-blue-200 shadow-btn-blue">
+                        <div class="font-bold text-xs sm:text-sm flex items-center gap-1">🐙 Puluhan × Puluhan</div>
+                        <div class="text-[11px] text-blue-700 mt-0.5">Contoh: 32 × 15</div>
+                    </button>
+
+                    <!-- Ratusan x Puluhan -->
+                    <button type="button" onclick="selectCategory('ratusan_puluhan', this)" class="cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition bg-orange-50 text-orange-900 border-orange-200 shadow-btn-blue">
+                        <div class="font-bold text-xs sm:text-sm flex items-center gap-1">🦈 Ratusan × Puluhan</div>
+                        <div class="text-[11px] text-orange-700 mt-0.5">Contoh: 215 × 14</div>
+                    </button>
+
+                    <!-- Campuran Acak -->
+                    <button type="button" onclick="selectCategory('campuran', this)" class="cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition bg-indigo-50 text-indigo-900 border-indigo-200 shadow-btn-blue">
+                        <div class="font-bold text-xs sm:text-sm flex items-center gap-1">🧭 Campuran Acak</div>
+                        <div class="text-[11px] text-indigo-700 mt-0.5">Semua zona laut!</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Cara Menjawab -->
+            <div class="space-y-2.5">
+                <label class="block text-sm sm:text-base font-bold text-cyan-950">3. Cara Menjawab:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="selectMode('pg', this)" class="mode-btn btn-3d py-3 px-4 rounded-2xl font-bold text-sm sm:text-base bg-sky-500 text-white border-2 border-sky-700 shadow-btn-sky flex items-center justify-center gap-2">
+                        <span>🦪</span> Pilihan Ganda (4 Opsi)
+                    </button>
+                    <button type="button" onclick="selectMode('isian', this)" class="mode-btn btn-3d py-3 px-4 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue flex items-center justify-center gap-2">
+                        <span>⌨️</span> Ketik Jawaban Sendiri
+                    </button>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="pt-2">
+                <button type="button" onclick="startQuiz()" class="w-full btn-3d bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-display text-xl sm:text-2xl font-bold py-4 rounded-2xl border-2 border-orange-700 shadow-btn-amber flex items-center justify-center gap-3 tracking-wide">
+                    <span>MULAI MENYELAM!</span>
+                    <span class="text-2xl">🚤</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- ==================== SCREEN 2: QUIZ ARENA ==================== -->
+        <section id="screen-quiz" class="hidden p-5 sm:p-7 space-y-5 animate-pop">
+            
+            <!-- Top Status Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border-2 border-sky-200 shadow-sm">
+                <div class="flex items-center gap-2">
+                    <span id="badge-category" class="bg-cyan-100 text-cyan-900 text-xs font-bold px-3 py-1 rounded-xl">
+                        🐠 Puluhan × Satuan
+                    </span>
+                    <span id="badge-progress" class="text-xs sm:text-sm font-extrabold text-slate-700">
+                        Soal 1 / 10
+                    </span>
+                </div>
+
+                <!-- Live Score Pill -->
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                    <span class="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
+                        ✅ <span id="score-correct">0</span>
+                    </span>
+                    <span class="flex items-center gap-1 text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200">
+                        ❌ <span id="score-wrong">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Navigation Bar (Number Pills) -->
+            <div class="bg-white p-2.5 rounded-2xl border-2 border-sky-200">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Peta Navigasi Soal</span>
+                    <span id="nav-hint" class="text-[11px] font-semibold text-sky-600">Klik nomor untuk berpindah</span>
+                </div>
+                <div id="nav-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 px-1">
+                    <!-- Number buttons injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-sky-200 shadow-md text-center space-y-4 relative overflow-hidden">
+                <div class="inline-block bg-cyan-50 text-cyan-800 border border-cyan-200 text-xs font-bold px-3 py-1 rounded-full">
+                    Berapakah hasil perkalian berikut?
+                </div>
+                
+                <!-- Math Expression -->
+                <div id="question-text" class="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-sky-950 tracking-tight py-2">
+                    24 × 6 = ?
+                </div>
+
+                <!-- Instant Feedback Banner -->
+                <div id="feedback-box" class="hidden rounded-2xl p-3.5 text-sm sm:text-base font-bold animate-pop">
+                    <!-- Dynamic feedback text -->
+                </div>
+            </div>
+
+            <!-- Answer Area: Multiple Choice (PG) -->
+            <div id="area-pg" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 4 Option buttons injected by JS -->
+            </div>
+
+            <!-- Answer Area: Direct Input (Isian) -->
+            <div id="area-isian" class="hidden space-y-3">
+                <form onsubmit="submitIsian(event)" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" inputmode="numeric" id="input-isian" placeholder="Ketik hasil perkalian..." autocomplete="off"
+                        class="flex-1 text-center font-display text-2xl sm:text-3xl font-bold text-sky-950 bg-white border-4 border-sky-200 focus:border-sky-500 rounded-2xl py-3.5 px-4 focus:outline-none shadow-inner">
+                    <button type="submit" id="btn-submit-isian" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold text-lg px-7 py-3.5 rounded-2xl border-2 border-sky-800 shadow-btn-blue-active">
+                        Jawab ✓
+                    </button>
+                </form>
+            </div>
+
+            <!-- Bottom Navigation Controls -->
+            <div class="flex items-center justify-between gap-3 pt-2">
+                <button type="button" id="btn-prev" onclick="prevQuestion()" class="btn-3d flex-1 sm:flex-none bg-white hover:bg-sky-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-bold py-3 px-5 rounded-2xl border-2 border-sky-200 shadow-btn-blue flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <span>⬅️</span> Sebelumnya
+                </button>
+
+                <button type="button" id="btn-finish-early" onclick="finishQuiz()" class="hidden btn-3d bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-5 rounded-2xl border-2 border-orange-700 shadow-btn-amber text-sm sm:text-base">
+                    Selesai & Lihat Skor 🏁
+                </button>
+
+                <button type="button" id="btn-next" onclick="nextQuestion()" class="btn-3d flex-1 sm:flex-none bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-6 rounded-2xl border-2 border-sky-800 shadow-btn-blue-active flex items-center justify-center gap-2 text-sm sm:text-base">
+                    <span id="btn-next-text">Selanjutnya</span> <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: RESULT SUMMARY ==================== -->
+        <section id="screen-result" class="hidden p-6 sm:p-8 text-center space-y-6 animate-pop">
+            <div class="space-y-2">
+                <div id="result-emoji" class="text-6xl sm:text-7xl animate-bounce">🏆</div>
+                <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-sky-950">Ekspedisi Selesai!</h2>
+                <p id="result-subtitle" class="text-sm sm:text-base text-slate-600 font-medium">Luar biasa! Kamu telah menjelajahi Samudra Perkalian.</p>
+            </div>
+
+            <!-- Score Card -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-sky-200 shadow-md max-w-md mx-auto space-y-4">
+                <div>
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Nilai Akhir Kamu</div>
+                    <div id="result-score" class="font-display text-5xl sm:text-6xl font-bold text-sky-600 mt-1">100</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
+                    <div class="bg-slate-50 p-2.5 rounded-2xl">
+                        <div class="text-xs text-slate-500 font-semibold">Dijawab</div>
+                        <div id="stat-total" class="text-lg font-extrabold text-slate-800">10</div>
+                    </div>
+                    <div class="bg-emerald-50 p-2.5 rounded-2xl">
+                        <div class="text-xs text-emerald-700 font-semibold">Benar</div>
+                        <div id="stat-correct" class="text-lg font-extrabold text-emerald-600">10</div>
+                    </div>
+                    <div class="bg-rose-50 p-2.5 rounded-2xl">
+                        <div class="text-xs text-rose-700 font-semibold">Salah</div>
+                        <div id="stat-wrong" class="text-lg font-extrabold text-rose-600">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review List Toggle -->
+            <div class="max-w-lg mx-auto text-left">
+                <details class="bg-white rounded-2xl border-2 border-sky-200 overflow-hidden">
+                    <summary class="p-3.5 font-bold text-sm text-sky-950 cursor-pointer hover:bg-sky-50 flex items-center justify-between">
+                        <span>📋 Lihat Pembahasan Jawaban</span>
+                        <span class="text-xs text-sky-600">Klik untuk buka/tutup</span>
+                    </summary>
+                    <div id="review-list" class="p-3.5 pt-2 max-h-60 overflow-y-auto space-y-2 border-t border-slate-100 text-xs sm:text-sm">
+                        <!-- Review items injected here -->
+                    </div>
+                </details>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                <button type="button" onclick="restartSameConfig()" class="btn-3d bg-teal-500 hover:bg-teal-600 text-white font-bold py-3.5 px-6 rounded-2xl border-2 border-teal-700 shadow-btn-emerald flex items-center justify-center gap-2">
+                    <span>🔄</span> Menyelam Lagi (Soal Baru)
+                </button>
+                <button type="button" onclick="backToMenu()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-bold py-3.5 px-6 rounded-2xl border-2 border-sky-800 shadow-btn-blue-active flex items-center justify-center gap-2">
+                    <span>🏠</span> Ganti Zona
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Custom Modal Confirmation (No browser confirm/alert) -->
+    <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border-4 border-sky-200 animate-pop">
+            <div class="text-4xl">🚤</div>
+            <h3 class="text-xl font-bold text-slate-900">Naik ke Permukaan?</h3>
+            <p class="text-sm text-slate-600">Progres latihanmu saat ini akan direset jika kembali ke menu utama.</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Lanjut Main</button>
+                <button onclick="backToMenu()" class="flex-1 py-2.5 rounded-xl font-bold bg-rose-500 hover:bg-rose-600 text-white">Ya, Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        let config = {
+            count: 10,                  // number or 'infinite'
+            category: 'puluhan_satuan', // puluhan_satuan, ratusan_satuan, ribuan_satuan, puluhan_puluhan, ratusan_puluhan, campuran
+            mode: 'pg'                  // 'pg' or 'isian'
+        };
+
+        let quizState = {
+            questions: [],
+            currentIndex: 0,
+            soundEnabled: true
+        };
+
+        const categoryLabels = {
+            'puluhan_satuan': '🐠 Puluhan × Satuan',
+            'ratusan_satuan': '🐢 Ratusan × Satuan',
+            'ribuan_satuan': '🐬 Ribuan × Satuan',
+            'puluhan_puluhan': '🐙 Puluhan × Puluhan',
+            'ratusan_puluhan': '🦈 Ratusan × Puluhan',
+            'campuran': '🧭 Campuran Acak'
+        };
+
+        // ==================== SOUND EFFECTS (Tone.js) ====================
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!quizState.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.12);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E3", "Bb3"], "8n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n", now);
+                }
+            } catch (e) {
+                // Ignore audio errors on restricted devices
+            }
+        }
+
+        function toggleSound() {
+            quizState.soundEnabled = !quizState.soundEnabled;
+            document.getElementById('sound-icon').textContent = quizState.soundEnabled ? '🔊' : '🔇';
+        }
+
+        // ==================== SETUP SCREEN HANDLERS ====================
+        function selectCount(val, btnElement) {
+            playSound('click');
+            config.count = val;
+            document.getElementById('custom-count').value = '';
+
+            // Reset all count buttons styling
+            document.querySelectorAll('.count-btn').forEach(btn => {
+                if (btn.textContent.includes('Tanpa Batas')) {
+                    btn.className = "count-btn col-span-2 btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-teal-50 text-teal-800 border-2 border-teal-200 shadow-btn-purple flex items-center justify-center gap-1.5";
+                } else {
+                    btn.className = "count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue";
+                }
+            });
+
+            // Highlight selected
+            if (val === 'infinite') {
+                btnElement.className = "count-btn col-span-2 btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-teal-600 text-white border-2 border-teal-800 shadow-btn-emerald flex items-center justify-center gap-1.5";
+            } else {
+                btnElement.className = "count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-600 text-white border-2 border-sky-800 shadow-btn-blue-active";
+            }
+        }
+
+        function handleCustomCount(val) {
+            const num = parseInt(val, 10);
+            if (!isNaN(num) && num > 0) {
+                config.count = Math.min(num, 200);
+                document.querySelectorAll('.count-btn').forEach(btn => {
+                    if (btn.textContent.includes('Tanpa Batas')) {
+                        btn.className = "count-btn col-span-2 btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-teal-50 text-teal-800 border-2 border-teal-200 shadow-btn-purple flex items-center justify-center gap-1.5";
+                    } else {
+                        btn.className = "count-btn btn-3d py-2.5 px-3 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue";
+                    }
+                });
+            }
+        }
+
+        function selectCategory(cat, btnElement) {
+            playSound('click');
+            config.category = cat;
+
+            const defaultStyles = {
+                'puluhan_satuan': 'bg-teal-50 text-teal-900 border-teal-200',
+                'ratusan_satuan': 'bg-cyan-50 text-cyan-900 border-cyan-200',
+                'ribuan_satuan': 'bg-amber-50 text-amber-900 border-amber-200',
+                'puluhan_puluhan': 'bg-blue-50 text-blue-900 border-blue-200',
+                'ratusan_puluhan': 'bg-orange-50 text-orange-900 border-orange-200',
+                'campuran': 'bg-indigo-50 text-indigo-900 border-indigo-200'
+            };
+
+            const activeStyles = {
+                'puluhan_satuan': 'bg-teal-500 text-white border-teal-700 shadow-btn-emerald',
+                'ratusan_satuan': 'bg-cyan-600 text-white border-cyan-800 shadow-btn-sky',
+                'ribuan_satuan': 'bg-amber-500 text-white border-amber-700 shadow-btn-amber',
+                'puluhan_puluhan': 'bg-blue-600 text-white border-blue-800 shadow-btn-blue-active',
+                'ratusan_puluhan': 'bg-orange-500 text-white border-orange-700 shadow-btn-amber',
+                'campuran': 'bg-indigo-600 text-white border-indigo-800 shadow-btn-blue-active'
+            };
+
+            const keys = Object.keys(defaultStyles);
+            document.querySelectorAll('.cat-btn').forEach((btn, idx) => {
+                const k = keys[idx];
+                btn.className = `cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition ${defaultStyles[k]} shadow-btn-blue`;
+                const sub = btn.querySelector('div:last-child');
+                if (sub) sub.classList.remove('opacity-90');
+            });
+
+            btnElement.className = `cat-btn btn-3d p-3 rounded-2xl text-left border-2 transition ${activeStyles[cat]}`;
+            const activeSub = btnElement.querySelector('div:last-child');
+            if (activeSub) {
+                activeSub.className = 'text-[11px] opacity-90 mt-0.5';
+            }
+        }
+
+        function selectMode(mode, btnElement) {
+            playSound('click');
+            config.mode = mode;
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.className = "mode-btn btn-3d py-3 px-4 rounded-2xl font-bold text-sm sm:text-base bg-sky-100 text-sky-900 border-2 border-sky-200 shadow-btn-blue flex items-center justify-center gap-2";
+            });
+
+            btnElement.className = "mode-btn btn-3d py-3 px-4 rounded-2xl font-bold text-sm sm:text-base bg-sky-500 text-white border-2 border-sky-700 shadow-btn-sky flex items-center justify-center gap-2";
+        }
+
+        // ==================== MATH QUESTION GENERATOR ====================
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString('id-ID');
+        }
+
+        function generateSingleQuestion(catType) {
+            let activeCat = catType;
+            if (activeCat === 'campuran') {
+                const types = ['puluhan_satuan', 'ratusan_satuan', 'ribuan_satuan', 'puluhan_puluhan', 'ratusan_puluhan'];
+                activeCat = types[randInt(0, types.length - 1)];
+            }
+
+            let a, b;
+            switch (activeCat) {
+                case 'puluhan_satuan':
+                    a = randInt(12, 98);
+                    b = randInt(2, 9);
+                    break;
+                case 'ratusan_satuan':
+                    a = randInt(112, 989);
+                    b = randInt(2, 9);
+                    break;
+                case 'ribuan_satuan':
+                    a = randInt(1120, 8950);
+                    b = randInt(2, 9);
+                    break;
+                case 'puluhan_puluhan':
+                    a = randInt(12, 89);
+                    b = randInt(11, 69);
+                    break;
+                case 'ratusan_puluhan':
+                    a = randInt(115, 650);
+                    b = randInt(11, 45);
+                    break;
+            }
+
+            // Randomly swap order occasionally for variety (e.g., 6 × 24 or 24 × 6)
+            if (Math.random() > 0.7) {
+                [a, b] = [b, a];
+            }
+
+            const answer = a * b;
+            const options = generateDistractors(answer, a, b);
+
+            return {
+                a,
+                b,
+                category: activeCat,
+                answer,
+                options,
+                userAnswer: null,
+                isCorrect: null
+            };
+        }
+
+        function generateDistractors(correct, a, b) {
+            const set = new Set([correct]);
+            
+            // Smart distractors (common student mistakes)
+            const candidates = [
+                correct + 10,
+                correct - 10,
+                correct + 100,
+                correct - 100,
+                correct + a,
+                correct - a,
+                correct + b,
+                correct - b,
+                correct + 20,
+                correct - 20
+            ].filter(n => n > 0 && n !== correct);
+
+            candidates.sort(() => Math.random() - 0.5);
+
+            for (let c of candidates) {
+                if (set.size < 4) set.add(c);
+            }
+
+            while (set.size < 4) {
+                const offset = randInt(1, 5) * 10;
+                const val = Math.random() > 0.5 ? correct + offset : Math.max(10, correct - offset);
+                set.add(val);
+            }
+
+            return Array.from(set).sort(() => Math.random() - 0.5);
+        }
+
+        // ==================== QUIZ FLOW ====================
+        function startQuiz() {
+            playSound('click');
+            quizState.questions = [];
+            quizState.currentIndex = 0;
+
+            const initialCount = config.count === 'infinite' ? 10 : config.count;
+            for (let i = 0; i < initialCount; i++) {
+                quizState.questions.push(generateSingleQuestion(config.category));
+            }
+
+            // Toggle Screens
+            document.getElementById('screen-setup').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            // Configure Mode UI
+            if (config.mode === 'pg') {
+                document.getElementById('area-pg').classList.remove('hidden');
+                document.getElementById('area-isian').classList.add('hidden');
+            } else {
+                document.getElementById('area-pg').classList.add('hidden');
+                document.getElementById('area-isian').classList.remove('hidden');
+            }
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const idx = quizState.currentIndex;
+            const q = quizState.questions[idx];
+
+            // Update Top Badges
+            document.getElementById('badge-category').textContent = categoryLabels[q.category];
+            const totalLabel = config.count === 'infinite' ? '♾️' : quizState.questions.length;
+            document.getElementById('badge-progress').textContent = `Soal ${idx + 1} / ${totalLabel}`;
+
+            // Update Live Score
+            const correctCount = quizState.questions.filter(item => item.isCorrect === true).length;
+            const wrongCount = quizState.questions.filter(item => item.isCorrect === false).length;
+            document.getElementById('score-correct').textContent = correctCount;
+            document.getElementById('score-wrong').textContent = wrongCount;
+
+            // Render Navigation Pills
+            renderNavPills();
+
+            // Render Question Text
+            document.getElementById('question-text').textContent = `${formatNumber(q.a)} × ${formatNumber(q.b)} = ?`;
+
+            // Feedback Banner State
+            const feedbackBox = document.getElementById('feedback-box');
+            const questionCard = document.getElementById('question-card');
+            questionCard.classList.remove('border-emerald-400', 'border-rose-400', 'border-sky-200');
+
+            if (q.userAnswer !== null) {
+                feedbackBox.classList.remove('hidden');
+                if (q.isCorrect) {
+                    questionCard.classList.add('border-emerald-400');
+                    feedbackBox.className = "rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pop";
+                    feedbackBox.innerHTML = `🎉 Hebat! Jawabanmu <b>${formatNumber(q.userAnswer)}</b> BENAR!`;
+                } else {
+                    questionCard.classList.add('border-rose-400');
+                    feedbackBox.className = "rounded-2xl p-3.5 text-sm sm:text-base font-bold bg-rose-100 text-rose-800 border border-rose-300 animate-pop";
+                    feedbackBox.innerHTML = `😅 Kurang tepat! Jawabanmu <b>${formatNumber(q.userAnswer)}</b>. Yang benar adalah <b>${formatNumber(q.answer)}</b>.`;
+                }
+            } else {
+                questionCard.classList.add('border-sky-200');
+                feedbackBox.classList.add('hidden');
+            }
+
+            // Render Answer Controls
+            if (config.mode === 'pg') {
+                renderPGOptions(q);
+            } else {
+                renderIsianInput(q);
+            }
+
+            // Update Bottom Navigation Buttons
+            document.getElementById('btn-prev').disabled = (idx === 0);
+            
+            const nextText = document.getElementById('btn-next-text');
+            const finishEarlyBtn = document.getElementById('btn-finish-early');
+
+            if (config.count === 'infinite') {
+                nextText.textContent = 'Soal Berikutnya';
+                const answeredAny = quizState.questions.some(item => item.userAnswer !== null);
+                if (answeredAny) {
+                    finishEarlyBtn.classList.remove('hidden');
+                } else {
+                    finishEarlyBtn.classList.add('hidden');
+                }
+            } else {
+                finishEarlyBtn.classList.add('hidden');
+                if (idx === quizState.questions.length - 1) {
+                    nextText.textContent = 'Lihat Hasil';
+                } else {
+                    nextText.textContent = 'Selanjutnya';
+                }
+            }
+        }
+
+        function renderNavPills() {
+            const container = document.getElementById('nav-pills');
+            container.innerHTML = '';
+
+            quizState.questions.forEach((q, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = i + 1;
+                btn.onclick = () => jumpToQuestion(i);
+
+                let style = "w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-xs sm:text-sm flex-shrink-0 transition flex items-center justify-center border-2 ";
+
+                if (i === quizState.currentIndex) {
+                    style += "ring-2 ring-offset-1 ring-sky-500 scale-105 ";
+                }
+
+                if (q.isCorrect === true) {
+                    style += "bg-emerald-500 text-white border-emerald-600";
+                } else if (q.isCorrect === false) {
+                    style += "bg-rose-500 text-white border-rose-600";
+                } else if (i === quizState.currentIndex) {
+                    style += "bg-sky-600 text-white border-sky-800";
+                } else {
+                    style += "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100";
+                }
+
+                btn.className = style;
+                container.appendChild(btn);
+            });
+
+            // Auto scroll active pill into view
+            const activePill = container.children[quizState.currentIndex];
+            if (activePill) {
+                activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function renderPGOptions(q) {
+            const area = document.getElementById('area-pg');
+            area.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isAnswered = q.userAnswer !== null;
+
+                let btnClass = "btn-3d p-4 rounded-2xl font-bold text-lg sm:text-xl border-2 flex items-center justify-between transition ";
+
+                if (!isAnswered) {
+                    btnClass += "bg-white hover:bg-cyan-50 text-sky-950 border-sky-200 shadow-btn-blue cursor-pointer";
+                    btn.onclick = () => handleAnswer(opt);
+                } else {
+                    btn.disabled = true;
+                    if (opt === q.answer) {
+                        btnClass += "bg-emerald-500 text-white border-emerald-700 shadow-btn-emerald";
+                    } else if (opt === q.userAnswer && !q.isCorrect) {
+                        btnClass += "bg-rose-500 text-white border-rose-700";
+                    } else {
+                        btnClass += "bg-slate-100 text-slate-400 border-slate-200 opacity-60";
+                    }
+                }
+
+                btn.className = btnClass;
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl ${isAnswered && (opt === q.answer || opt === q.userAnswer) ? 'bg-white/25 text-white' : 'bg-cyan-100 text-cyan-800'} text-sm font-extrabold flex items-center justify-center">
+                        ${letters[index]}
+                    </span>
+                    <span class="font-display tracking-wide">${formatNumber(opt)}</span>
+                    <span class="w-6 text-right text-base">
+                        ${isAnswered && opt === q.answer ? '✅' : (isAnswered && opt === q.userAnswer && !q.isCorrect ? '❌' : '')}
+                    </span>
+                `;
+                area.appendChild(btn);
+            });
+        }
+
+        function renderIsianInput(q) {
+            const input = document.getElementById('input-isian');
+            const submitBtn = document.getElementById('btn-submit-isian');
+
+            if (q.userAnswer !== null) {
+                input.value = formatNumber(q.userAnswer);
+                input.disabled = true;
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                input.value = '';
+                input.disabled = false;
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'pointer-events-none');
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        // Format input digits while typing
+        document.getElementById('input-isian').addEventListener('input', function() {
+            let raw = this.value.replace(/\D/g, '');
+            if (raw) {
+                this.value = parseInt(raw, 10).toLocaleString('id-ID');
+            } else {
+                this.value = '';
+            }
+        });
+
+        function submitIsian(e) {
+            e.preventDefault();
+            const q = quizState.questions[quizState.currentIndex];
+            if (q.userAnswer !== null) return;
+
+            const rawVal = document.getElementById('input-isian').value.replace(/\./g, '').trim();
+            if (!rawVal) {
+                const input = document.getElementById('input-isian');
+                input.classList.add('animate-shake', 'border-rose-400');
+                setTimeout(() => input.classList.remove('animate-shake', 'border-rose-400'), 400);
+                return;
+            }
+
+            const numericAnswer = parseInt(rawVal, 10);
+            handleAnswer(numericAnswer);
+        }
+
+        function handleAnswer(selectedValue) {
+            const q = quizState.questions[quizState.currentIndex];
+            if (q.userAnswer !== null) return;
+
+            q.userAnswer = selectedValue;
+            q.isCorrect = (selectedValue === q.answer);
+
+            if (q.isCorrect) {
+                playSound('correct');
+            } else {
+                playSound('wrong');
+                const card = document.getElementById('question-card');
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 400);
+            }
+
+            renderQuestion();
+        }
+
+        // ==================== NAVIGATION CONTROLS ====================
+        function jumpToQuestion(index) {
+            playSound('click');
+            quizState.currentIndex = index;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (quizState.currentIndex > 0) {
+                playSound('click');
+                quizState.currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (config.count === 'infinite') {
+                if (quizState.currentIndex >= quizState.questions.length - 1) {
+                    quizState.questions.push(generateSingleQuestion(config.category));
+                }
+                quizState.currentIndex++;
+                renderQuestion();
+            } else {
+                if (quizState.currentIndex < quizState.questions.length - 1) {
+                    quizState.currentIndex++;
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }
+        }
+
+        // ==================== RESULT & MODALS ====================
+        function finishQuiz() {
+            playSound('win');
+            
+            const evaluated = config.count === 'infinite' 
+                ? quizState.questions.filter(q => q.userAnswer !== null)
+                : quizState.questions;
+
+            const total = evaluated.length;
+            const correct = evaluated.filter(q => q.isCorrect === true).length;
+            const wrong = total - correct;
+            const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('result-score').textContent = score;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-wrong').textContent = wrong;
+
+            const emojiEl = document.getElementById('result-emoji');
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+
+            if (score >= 80) {
+                emojiEl.textContent = '🏆';
+                titleEl.textContent = 'Luar Biasa, Penjelajah Samudra!';
+                subEl.textContent = 'Kemampuan perkalianmu sangat hebat dan akurat!';
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                }
+            } else if (score >= 60) {
+                emojiEl.textContent = '🐬';
+                titleEl.textContent = 'Kerja Bagus!';
+                subEl.textContent = 'Terus berlatih sedikit lagi untuk menjadi juara samudra!';
+            } else {
+                emojiEl.textContent = '🐠';
+                titleEl.textContent = 'Semangat Berlatih!';
+                subEl.textContent = 'Jangan menyerah, ayo menyelam lagi agar makin mahir berhitung!';
+            }
+
+            // Populate Review List
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+            evaluated.forEach((q, idx) => {
+                const item = document.createElement('div');
+                const statusBadge = q.isCorrect 
+                    ? '<span class="text-emerald-600 font-bold">✅ Benar</span>' 
+                    : `<span class="text-rose-600 font-bold">❌ Salah (Jawab: ${q.userAnswer !== null ? formatNumber(q.userAnswer) : '-'})</span>`;
+
+                item.className = `p-2.5 rounded-xl border ${q.isCorrect ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'} flex items-center justify-between gap-2`;
+                item.innerHTML = `
+                    <div>
+                        <span class="font-bold text-slate-500 mr-1.5">${idx + 1}.</span>
+                        <span class="font-extrabold text-slate-800">${formatNumber(q.a)} × ${formatNumber(q.b)} = ${formatNumber(q.answer)}</span>
+                    </div>
+                    <div class="text-xs text-right">${statusBadge}</div>
+                `;
+                reviewList.appendChild(item);
+            });
+
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+        }
+
+        function restartSameConfig() {
+            startQuiz();
+        }
+
+        function confirmExit() {
+            playSound('click');
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        function backToMenu() {
+            playSound('click');
+            closeModal();
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('screen-setup').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
